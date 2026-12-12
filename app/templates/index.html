@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated Resume Parser</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">RP</div>
+      <div>
+        <h1>Automated Resume Parser</h1>
+        <p class="subtitle">Extract &amp; categorize candidate profiles with spaCy, PDFPlumber, Flask &amp; PostgreSQL</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="dbBadge" class="status-pill">Connecting...</span>
+      <a class="btn btn-secondary" href="/api/export/csv" download>Export CSV</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Upload + Stats Row -->
+    <section class="top-grid">
+      <div class="card upload-card">
+        <div class="card-header">
+          <h2>Upload Resumes</h2>
+          <span class="hint">PDF, DOCX, TXT (max 16 MB)</span>
+        </div>
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload resume files">
+          <input id="fileInput" type="file" accept=".pdf,.docx,.txt" multiple hidden />
+          <div class="drop-icon">↑</div>
+          <p class="drop-title">Drop PDF or DOCX resumes here</p>
+          <p class="drop-sub">or <span class="link-text">browse files</span> to parse &amp; index</p>
+        </div>
+        <div class="upload-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="overwriteCheck" />
+            Overwrite if duplicate file already exists
+          </label>
+        </div>
+        <div id="uploadStatus" class="upload-status" aria-live="polite"></div>
+      </div>
+
+      <div class="card stats-card">
+        <div class="card-header">
+          <h2>Database Overview</h2>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <span class="kpi-value" id="kpiCandidates">0</span>
+            <span class="kpi-label">Candidates</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-value" id="kpiSkills">0</span>
+            <span class="kpi-label">Unique Skills</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-value" id="kpiCategories">0</span>
+            <span class="kpi-label">Categories</span>
+          </div>
+        </div>
+        <div class="top-skills-wrap">
+          <h3>Top Skills (click to filter)</h3>
+          <div id="topSkillsChips" class="chip-list">
+            <span class="muted">No skills indexed yet.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="card search-card">
+      <div class="search-controls">
+        <div class="field grow">
+          <label for="searchInput">Keyword / Full-Text Search</label>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search by name, skill, degree, university, or resume text..."
+          />
+        </div>
+        <div class="field">
+          <label for="categorySelect">Category</label>
+          <select id="categorySelect">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="degreeSelect">Education Degree</label>
+          <select id="degreeSelect">
+            <option value="">All Degrees</option>
+          </select>
+        </div>
+        <div class="field small">
+          <label for="minExpInput">Min Exp (yrs)</label>
+          <input id="minExpInput" type="number" min="0" step="0.5" placeholder="0" />
+        </div>
+        <div class="field-actions">
+          <button id="clearFiltersBtn" class="btn btn-ghost" type="button">Reset</button>
+        </div>
+      </div>
+      <div id="activeSkillFilter" class="active-filters" hidden></div>
+    </section>
+
+    <!-- Results List + Detail Drawer -->
+    <section class="workspace-grid">
+      <div class="card list-card">
+        <div class="card-header">
+          <h2>Parsed Candidates</h2>
+          <span id="resultsCount" class="hint">0 results</span>
+        </div>
+        <div id="candidateList" class="candidate-list">
+          <div class="empty-state">Upload resumes above to populate the searchable database.</div>
+        </div>
+        <div id="paginationBar" class="pagination-bar" hidden></div>
+      </div>
+
+      <aside class="card detail-card" id="detailPanel">
+        <div class="empty-state">Select a candidate to inspect categorized skills, education, and extracted text.</div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
